@@ -7572,12 +7572,15 @@ bool CodeGenPrepare::optimizeSelectInst(SelectInst *SI) {
     return false;
 
   // Find all consecutive select instructions that share the same condition.
+  // Like SelectOptimize, end the group at a select that the target rejects.
   SmallVector<SelectInst *, 2> ASI;
   ASI.push_back(SI);
   for (BasicBlock::iterator It = ++BasicBlock::iterator(SI);
        It != SI->getParent()->end(); ++It) {
     SelectInst *I = dyn_cast<SelectInst>(&*It);
-    if (I && SI->getCondition() == I->getCondition()) {
+    if (I && SI->getCondition() == I->getCondition() &&
+        (!SelectSupported ||
+         TTI->shouldTreatInstructionLikeSelect(I, /*IsLeader=*/false))) {
       ASI.push_back(I);
     } else {
       break;
