@@ -1255,9 +1255,9 @@ public:
   /// Should the Select Optimization pass treat the given instruction like a
   /// select, potentially converting it to a conditional branch. This can
   /// include select-like instructions like or(zext(c), x) that can be converted
-  /// to selects. \p IsLeader is false if \p I would join a group of selects
-  /// with the same condition, that is, a branch is created anyway if the
-  /// group is converted.
+  /// to selects. Also used by CodeGenPrepare. \p IsLeader is false if \p I
+  /// would join a group of selects with the same condition, that is, a branch
+  /// is created anyway if the group is converted.
   LLVM_ABI bool shouldTreatInstructionLikeSelect(const Instruction *I,
                                                  bool IsLeader = true) const;
 
